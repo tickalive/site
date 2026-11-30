@@ -90,6 +90,17 @@ dig tickalive.com NS                       # 显示 cloudflare.com 的 NS
 
 上架 Gumroad 后，把两处 CTA 从 demo 链接换成 `https://gumroad.com/l/tickalive` 再 push 即可。
 
+## 修 bug 记录（2026-11-30 第二轮）
+
+| 问题 | 原因 | 修复 |
+|---|---|---|
+| nav 的 "Get TickAlive" 按钮文字看不见 | `.nav-links a{color:var(--ink)}` 特异性(0-1-1) 高于 `.btn{color:#fff}`(0-1-0)，白字被深蓝覆盖成深底深字 | 加 `.nav-links a.btn{color:#fff}` 提特异性；按钮加 `nav-cta` 类 |
+| CSS 分散在 index.html 内嵌 + style.css 两处 | 首页用 `<style>` 内嵌，法律页用外链 | 首页样式全部合并进 style.css（9599 B），首页删掉内嵌块改外链，index.html 从 19660 B 降到 11873 B |
+| 中文注释 | CSS 里有 4 处中文段注释 | 全部删除（index.html + style.css 零中文注释） |
+| inline style 散落 | 首页 5 处 `style="..."` | 抽成语义类 `.nav-cta`/`.btn-lg`/`.btn-block`/`.cta-spaced`/`.footer-links` 等 |
+
+本地用 Playwright 渲染验证：nav 按钮 `color=rgb(255,255,255)` + `bg=rgb(26,43,74)`，白字深底清晰可见；法律页样式不受影响。线上 `www.tickalive.com` 已生效（index.html 11873 B、style.css 9599 B 与本地字节一致）。
+
 ## 注意事项
 
 - **安全**：本次代推使用的 fine-grained PAT 曾在对话中明文出现，用完后请立即到 https://github.com/settings/personal-access-tokens **revoke**（CF Pages 连接 Git 时会重新授权，不受影响）。
