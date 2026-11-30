@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Self-Hosted Alternative to Healthchecks.io You Buy Once — TickAlive Blog</title>
+<meta name="description" content="When hosted cron monitoring stops making sense, and what to weigh when moving to a self-hosted dead-man's switch.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.tickalive.com/blog/healthchecks-alternative.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:title" content="A Self-Hosted Alternative to Healthchecks.io You Buy Once">
+<meta property="og:description" content="When hosted cron monitoring stops making sense, and what to weigh when moving to a self-hosted dead-man's switch.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.tickalive.com/blog/healthchecks-alternative.html">
+<meta property="og:site_name" content="TickAlive">
+<meta property="article:published_time" content="2026-11-30">
+<meta property="article:author" content="TickAlive">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A Self-Hosted Alternative to Healthchecks.io You Buy Once">
+<meta name="twitter:description" content="When hosted cron monitoring stops making sense, and what to weigh when moving to a self-hosted dead-man's switch.">
+<meta name="twitter:image" content="https://www.tickalive.com/og-image.png">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "A Self-Hosted Alternative to Healthchecks.io You Buy Once",
+  "description": "When hosted cron monitoring stops making sense, and what to weigh when moving to a self-hosted dead-man's switch.",
+  "datePublished": "2026-11-30",
+  "dateModified": "2026-11-30",
+  "author": {"@type": "Organization", "name": "TickAlive"},
+  "publisher": {"@type": "Organization", "name": "TickAlive", "url": "https://www.tickalive.com/"},
+  "mainEntityOfPage": "https://www.tickalive.com/blog/healthchecks-alternative.html",
+  "image": "https://www.tickalive.com/og-image.png"
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a href="/" class="logo">Tick<span>Alive</span></a>
+    <div class="nav-links">
+      <a href="/#demo">Demo</a>
+      <a href="/#how">How it works</a>
+      <a href="/blog/">Blog</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#buy" class="btn nav-cta">Get TickAlive</a>
+    </div>
+  </nav>
+</div>
+
+<article class="wrap post">
+  <div class="page-head">
+    <h1>A Self-Hosted Alternative to Healthchecks.io You Buy Once</h1>
+    <div class="meta">Comparison · 2026-12-21 · 6 min read</div>
+  </div>
+  <p class="lead">Hosted cron monitoring is the right starting point for most people. But as the number of checks grows, two questions tend to appear: who owns the data, and what does this cost at scale?</p>
+  <p>This is not an argument that hosted is bad. It is a look at the specific point where a self-hosted dead-man's switch starts to make more sense.</p>
+
+  <h2>What hosted monitoring does well</h2>
+  <p>Sign up, copy a URL, done. No server to patch, no database to back up, no uptime to maintain. For a handful of personal jobs, the trade-off is obviously worth it.</p>
+
+  <h2>Where the friction shows up</h2>
+  <ul>
+    <li><strong>Recurring cost.</strong> A subscription that is trivial at five checks becomes a line item you notice at fifty — especially when the underlying mechanism is just a timestamp and a timer.</li>
+    <li><strong>Data residency.</strong> Your job names, schedules, and ping history live on someone else's infrastructure. For some teams that is fine; for others it is a compliance question.</li>
+    <li><strong>Vendor dependence.</strong> The monitoring tool is the thing you rely on to tell you when everything else broke. Depending on a third party for that is a reasonable thing to reconsider.</li>
+  </ul>
+
+  <h2>What to weigh before moving</h2>
+  <p>Self-hosting is not free — you trade money for responsibility. Be honest about three things:</p>
+  <ol>
+    <li><strong>You now monitor the monitor.</strong> If the host goes down, your alerts go with it. Put the monitor on infrastructure more reliable than the jobs it watches.</li>
+    <li><strong>Backups become yours.</strong> The check history is a local SQLite file. Back it up, or accept losing it.</li>
+    <li><strong>Updates become yours.</strong> Security patches do not apply themselves.</li>
+  </ol>
+  <div class="note">A hybrid pattern works well: keep the self-hosted monitor for internal jobs, and add an external "heartbeat of the heartbeat" — a cheap second check that alerts if the monitor itself goes quiet.</div>
+
+  <h2>The buy-once model</h2>
+  <p>There is a middle ground between a monthly subscription and a fully DIY stack: self-hosted software with a one-time license. You pay once, run it on your own host, and own the data. <a href="/">TickAlive</a> follows that model — PHP and SQLite in a Docker Compose stack, with Telegram and WeCom alerts built in.</p>
+  <p>The honest summary: hosted is simpler, self-hosted is cheaper at scale and gives you control, and buy-once self-hosted removes the recurring cost without giving up the control. Pick based on how many checks you run and how much you value owning the signal.</p>
+
+  <h2>Further reading</h2>
+  <p>Start with <a href="/monitor-cron-with-one-curl.html">the one-line curl integration</a> to see how little the job side actually changes — the integration is identical whichever monitor you choose.</p>
+  <div class="post-cta">
+    <h2>Know the moment a job stops</h2>
+    <p>TickAlive is a self-hosted dead-man's switch for cron jobs. One curl line to plug in — Telegram or WeCom alerts when a job goes quiet.</p>
+    <a href="/#buy" class="btn btn-accent">Get TickAlive — $19</a>
+  </div>
+  <div class="tags"><span>self-hosted</span><span>healthchecks.io</span><span>cost</span></div>
+  <div class="post-nav">
+    <a href="/blog/">← All articles</a>
+    <a href="why-cron-jobs-fail-silently.html">Next article →</a>
+  </div>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="logo">Tick<span>Alive</span></div>
+    <div>TickAlive · Cron heartbeat monitoring — know the moment a job stops.</div>
+    <div class="footer-links">
+      <a href="/">Home</a>·
+      <a href="/blog/">Blog</a>·
+      <a href="/privacy.html">Privacy</a>·
+      <a href="/terms.html">Terms</a>·
+      <a href="/cookies.html">Cookies</a>·
+      <a href="mailto:hello@tickalive.com">Contact</a>
+    </div>
+    <div class="footer-copy">© 2026 TickAlive</div>
+  </div>
+</footer>
+</body>
+</html>
