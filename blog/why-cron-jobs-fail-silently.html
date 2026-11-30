@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why Your Cron Jobs Fail Silently (And How to Catch It) — TickAlive Blog</title>
+<meta name="description" content="Cron rarely crashes loudly. Here are the four quiet failure modes — and the single signal that catches all of them.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.tickalive.com/blog/why-cron-jobs-fail-silently.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:title" content="Why Your Cron Jobs Fail Silently (And How to Catch It)">
+<meta property="og:description" content="Cron rarely crashes loudly. Here are the four quiet failure modes — and the single signal that catches all of them.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.tickalive.com/blog/why-cron-jobs-fail-silently.html">
+<meta property="og:site_name" content="TickAlive">
+<meta property="article:published_time" content="2026-11-30">
+<meta property="article:author" content="TickAlive">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why Your Cron Jobs Fail Silently (And How to Catch It)">
+<meta name="twitter:description" content="Cron rarely crashes loudly. Here are the four quiet failure modes — and the single signal that catches all of them.">
+<meta name="twitter:image" content="https://www.tickalive.com/og-image.png">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Why Your Cron Jobs Fail Silently (And How to Catch It)",
+  "description": "Cron rarely crashes loudly. Here are the four quiet failure modes — and the single signal that catches all of them.",
+  "datePublished": "2026-11-30",
+  "dateModified": "2026-11-30",
+  "author": {"@type": "Organization", "name": "TickAlive"},
+  "publisher": {"@type": "Organization", "name": "TickAlive", "url": "https://www.tickalive.com/"},
+  "mainEntityOfPage": "https://www.tickalive.com/blog/why-cron-jobs-fail-silently.html",
+  "image": "https://www.tickalive.com/og-image.png"
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a href="/" class="logo">Tick<span>Alive</span></a>
+    <div class="nav-links">
+      <a href="/#demo">Demo</a>
+      <a href="/#how">How it works</a>
+      <a href="/blog/">Blog</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#buy" class="btn nav-cta">Get TickAlive</a>
+    </div>
+  </nav>
+</div>
+
+<article class="wrap post">
+  <div class="page-head">
+    <h1>Why Your Cron Jobs Fail Silently (And How to Catch It)</h1>
+    <div class="meta">Diagnosis · 2026-11-30 · 6 min read</div>
+  </div>
+  <p class="lead">The dangerous thing about a failed cron job is not that it fails. It is that it fails without telling anyone. Backups stop, invoices never go out, reports go stale — and you find out from a customer, weeks later.</p>
+  <p>Most people assume a broken job looks like an error in the logs. In practice, the jobs that hurt are the ones that produce <em>no signal at all</em>. Here are the four ways that happens.</p>
+
+  <h2>1. The job never ran</h2>
+  <p>The cron daemon stopped, the server rebooted outside a maintenance window, or the crontab was replaced during a deploy. Nothing executed, so nothing logged an error. The backup you trust has simply not happened for eleven days.</p>
+  <pre><code># confirm cron is even alive
+systemctl status cron      # Debian/Ubuntu
+systemctl status crond     # RHEL-family</code></pre>
+
+  <h2>2. It ran, but the command failed</h2>
+  <p>Cron runs with a minimal environment. <code>PATH</code> is short, <code>HOME</code> may differ, and the working directory is not what you expect. A script that works interactively fails under cron — and if its output is redirected to <code>/dev/null</code>, you will never know.</p>
+  <pre><code># a classic silent failure — stderr thrown away
+0 2 * * * /opt/backup.sh &gt;/dev/null 2&gt;&amp;1</code></pre>
+
+  <h2>3. It ran, exited zero, but did nothing useful</h2>
+  <p>This is the subtlest one. The script completes successfully, but the disk was full, the API returned a soft error, or an upstream file was empty. Exit status <code>0</code> says the process ended — not that the work happened.</p>
+
+  <h2>4. The schedule itself was wrong</h2>
+  <p>A timezone mismatch, a mistyped field, or a <code>%</code> that cron interpreted as a newline. The job runs faithfully — just not when you think it does.</p>
+
+  <h2>The one signal that catches all four</h2>
+  <p>Notice what the four modes have in common: in every case, <strong>the expected heartbeat is missing</strong>. You do not need to diagnose the cause to detect the problem — you only need to notice that the job did not check in on time.</p>
+  <p>That is the idea behind a dead-man's switch. Instead of watching for errors, you watch for silence. A job sends a small heartbeat when it finishes successfully; if the heartbeat stops arriving past a deadline, you get an alert. It catches all four failure modes with one mechanism, including the ones that exit zero.</p>
+  <div class="note">Error monitoring answers "did this job report a problem?" Heartbeat monitoring answers "is this job still alive?" The second question covers strictly more failures.</div>
+
+  <h2>What to do next</h2>
+  <p>Start by adding a heartbeat to your most critical job — the one whose failure would hurt most. The <a href="/monitor-cron-with-one-curl.html">next guide</a> shows how to do it with a single line of curl, no agent required.</p>
+  <div class="post-cta">
+    <h2>Know the moment a job stops</h2>
+    <p>TickAlive is a self-hosted dead-man's switch for cron jobs. One curl line to plug in — Telegram or WeCom alerts when a job goes quiet.</p>
+    <a href="/#buy" class="btn btn-accent">Get TickAlive — $19</a>
+  </div>
+  <div class="tags"><span>cron</span><span>silent failure</span><span>monitoring</span></div>
+  <div class="post-nav">
+    <a href="/blog/">← All articles</a>
+    <a href="monitor-cron-with-one-curl.html">Next article →</a>
+  </div>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="logo">Tick<span>Alive</span></div>
+    <div>TickAlive · Cron heartbeat monitoring — know the moment a job stops.</div>
+    <div class="footer-links">
+      <a href="/">Home</a>·
+      <a href="/blog/">Blog</a>·
+      <a href="/privacy.html">Privacy</a>·
+      <a href="/terms.html">Terms</a>·
+      <a href="/cookies.html">Cookies</a>·
+      <a href="mailto:hello@tickalive.com">Contact</a>
+    </div>
+    <div class="footer-copy">© 2026 TickAlive</div>
+  </div>
+</footer>
+</body>
+</html>
