@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy — TickAlive</title>
+<meta name="description" content="How TickAlive handles personal data across the marketing site, the live demo, and self-hosted installations.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a href="/" class="logo">Tick<span>Alive</span></a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="terms.html">Terms</a>
+      <a href="cookies.html">Cookies</a>
+      <a href="mailto:hello@tickalive.com">Contact</a>
+    </div>
+  </nav>
+
+  <div class="page-head">
+    <h1>Privacy Policy</h1>
+    <div class="meta">Last updated: 2026-11-30 · Effective: 2026-11-30</div>
+  </div>
+
+  <div class="notice">
+    <strong>Before publishing:</strong> This document is an engineering-grade draft based on how TickAlive actually handles data. It is not legal advice. Replace every <span class="todo">TODO</span> field with your real details and have the final text reviewed by a qualified lawyer in your target jurisdictions (EU/EEA and California at minimum).
+  </div>
+
+  <div class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#s1">Who we are</a></li>
+      <li><a href="#s2">Scope: three different data situations</a></li>
+      <li><a href="#s3">Data we collect and why</a></li>
+      <li><a href="#s4">Legal bases (GDPR)</a></li>
+      <li><a href="#s5">Processors and recipients</a></li>
+      <li><a href="#s6">International transfers</a></li>
+      <li><a href="#s7">Retention</a></li>
+      <li><a href="#s8">Your rights (EU/EEA &amp; UK)</a></li>
+      <li><a href="#s9">California privacy rights (CCPA/CPRA)</a></li>
+      <li><a href="#s10">Security</a></li>
+      <li><a href="#s11">Children</a></li>
+      <li><a href="#s12">Changes</a></li>
+      <li><a href="#s13">Contact</a></li>
+    </ol>
+  </div>
+
+  <div class="legal">
+    <h2 id="s1">1. Who we are</h2>
+    <p>TickAlive is a self-hosted cron heartbeat monitoring tool. The controller of personal data described in this policy is:</p>
+    <p><span class="todo">TODO: legal entity name</span><br>
+    <span class="todo">TODO: registered address</span><br>
+    Email: <a href="mailto:hello@tickalive.com">hello@tickalive.com</a> <span class="todo">TODO: confirm this is a monitored address</span></p>
+    <p>For the self-hosted software you install on your own infrastructure, <strong>you</strong> are the data controller and we have no access to your data (see section 2).</p>
+
+    <h2 id="s2">2. Scope: three different data situations</h2>
+    <table>
+      <thead><tr><th>Situation</th><th>Who controls the data</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Marketing site</strong> (tickalive.com)</td><td>Cloudflare acts as processor</td><td>Static page, no accounts, no analytics of ours. Cloudflare may log connection metadata for security and delivery.</td></tr>
+        <tr><td><strong>Live demo</strong> (demo.tickalive.com)</td><td>Us</td><td>You may create an account and checks. We store what you enter and the heartbeat requests your tasks send.</td></tr>
+        <tr><td><strong>Self-hosted installation</strong></td><td>You</td><td>Everything runs on your own server. We cannot see your data, your jobs, or your alerts.</td></tr>
+      </tbody>
+    </table>
+    <p>This policy mainly concerns the marketing site and the live demo. For self-hosted installations, your own privacy notice governs.</p>
+
+    <h2 id="s3">3. Data we collect and why</h2>
+    <h3>3.1 Marketing site</h3>
+    <ul>
+      <li><strong>Connection metadata</strong> (IP address, user agent, timestamps) processed by Cloudflare to serve the page, prevent abuse, and keep the site secure. We do not run our own analytics, advertising pixels, or trackers on this site.</li>
+    </ul>
+    <h3>3.2 Live demo</h3>
+    <ul>
+      <li><strong>Account data:</strong> email address and a password hash (never stored in plain text) — to let you sign in.</li>
+      <li><strong>Check configuration:</strong> job names, intervals, grace periods, and enable/disable state — so the demo can show you how monitoring works.</li>
+      <li><strong>Heartbeat data:</strong> timestamps, source IP, and user agent of each ping — to determine job status and demonstrate alerting.</li>
+      <li><strong>Notification settings:</strong> webhook URLs and bot tokens you choose to enter — solely to send you alerts. Treat these as secrets; do not enter production credentials.</li>
+    </ul>
+    <h3>3.3 Purchases</h3>
+    <p>Payments are processed by Gumroad. We do not receive or store your full payment card details. Gumroad's own privacy policy governs the purchase transaction. <span class="todo">TODO: link to Gumroad privacy policy and confirm exactly what order data you receive</span></p>
+
+    <h2 id="s4">4. Legal bases (GDPR)</h2>
+    <table>
+      <thead><tr><th>Purpose</th><th>Legal basis</th></tr></thead>
+      <tbody>
+        <tr><td>Serving the site and keeping it secure</td><td>Legitimate interests (Art. 6(1)(f))</td></tr>
+        <tr><td>Providing the demo account you request</td><td>Performance of a contract (Art. 6(1)(b))</td></tr>
+        <tr><td>Sending alert and recovery notifications you configure</td><td>Performance of a contract / your instructions</td></tr>
+        <tr><td>Responding to your support requests</td><td>Legitimate interests / your request</td></tr>
+      </tbody>
+    </table>
+    <p>We do not rely on consent for the above. If we ever add optional analytics or marketing emails, we will ask for consent separately and let you withdraw it at any time.</p>
+
+    <h2 id="s5">5. Processors and recipients</h2>
+    <ul>
+      <li><strong>Cloudflare, Inc.</strong> — CDN, DNS, and security for the marketing site, and potentially the demo domain. <span class="todo">TODO: confirm whether demo traffic is proxied through Cloudflare</span></li>
+      <li><strong>Gumroad, Inc.</strong> — payment processing for purchases.</li>
+      <li><strong>Infrastructure provider</strong> for the demo server. <span class="todo">TODO: name the hosting provider and its processing terms</span></li>
+    </ul>
+    <p>We do not sell personal data and we do not share it for cross-context behavioral advertising.</p>
+
+    <h2 id="s6">6. International transfers</h2>
+    <p>TickAlive is operated from <span class="todo">TODO: country of operation</span>. If you are in the EU/EEA or UK, your data may be transferred outside your region. Where this happens, we rely on <span class="todo">TODO: choose and state the safeguard — e.g. EU Standard Contractual Clauses, UK IDTA/Addendum, or an adequacy decision</span>. You may request a copy of the relevant safeguards by contacting us.</p>
+
+    <h2 id="s7">7. Retention</h2>
+    <ul>
+      <li>Marketing site logs: per Cloudflare's retention settings, typically short-lived. <span class="todo">TODO: state the actual period</span></li>
+      <li>Demo accounts and checks: kept while the account is active, then deleted on request or after <span class="todo">TODO: state inactivity period</span> of inactivity.</li>
+      <li>Heartbeat history: <span class="todo">TODO: state how many records are kept</span> (the demo currently shows the most recent 50).</li>
+    </ul>
+
+    <h2 id="s8">8. Your rights (EU/EEA &amp; UK)</h2>
+    <p>Subject to conditions and exceptions in law, you may request:</p>
+    <ul>
+      <li><strong>Access</strong> to your personal data and a copy of it.</li>
+      <li><strong>Rectification</strong> of inaccurate data.</li>
+      <li><strong>Erasure</strong> ("right to be forgotten").</li>
+      <li><strong>Restriction</strong> of processing.</li>
+      <li><strong>Data portability</strong> in a machine-readable format.</li>
+      <li><strong>Objection</strong> to processing based on legitimate interests.</li>
+      <li><strong>Withdrawal of consent</strong> where consent was given.</li>
+    </ul>
+    <p>Email <a href="mailto:hello@tickalive.com">hello@tickalive.com</a> to exercise a right. We will respond within one month. You may also lodge a complaint with your local supervisory authority. <span class="todo">TODO: if you have an EU establishment or representative under Art. 27, state it here</span></p>
+
+    <h2 id="s9">9. California privacy rights (CCPA/CPRA)</h2>
+    <p>If you are a California resident, you have the right to know what personal information we collect, to request deletion, to request correction, and to opt out of sale or sharing. <strong>We do not sell personal information and we do not share it for cross-context behavioral advertising.</strong> We also do not use or disclose sensitive personal information for purposes that trigger the right to limit.</p>
+    <p>To exercise a right, email <a href="mailto:hello@tickalive.com">hello@tickalive.com</a>. We will not discriminate against you for exercising your rights. <span class="todo">TODO: if you meet CCPA applicability thresholds, add a toll-free number / webform and a "Do Not Sell or Share My Personal Information" link as required</span></p>
+
+    <h2 id="s10">10. Security</h2>
+    <p>Passwords are stored as hashes. Ping URLs use random, unguessable identifiers. The demo uses HTTPS. No system is perfectly secure, and you should not enter production secrets into the demo.</p>
+
+    <h2 id="s11">11. Children</h2>
+    <p>TickAlive is not directed to children under 16, and we do not knowingly collect their personal data.</p>
+
+    <h2 id="s12">12. Changes</h2>
+    <p>We may update this policy. The "Last updated" date at the top reflects the current version. Material changes will be posted on this page.</p>
+
+    <h2 id="s13">13. Contact</h2>
+    <p>Questions about privacy: <a href="mailto:hello@tickalive.com">hello@tickalive.com</a>. <span class="todo">TODO: add postal address and, if applicable, data protection officer contact</span></p>
+  </div>
+
+  <footer>
+    <div><a href="/" class="logo">Tick<span>Alive</span></a></div>
+    <div>TickAlive · Cron heartbeat monitoring</div>
+    <div style="margin-top:8px">
+      <a href="/">Home</a>·
+      <a href="privacy.html">Privacy</a>·
+      <a href="terms.html">Terms</a>·
+      <a href="cookies.html">Cookies</a>
+    </div>
+    <div style="margin-top:8px">© 2026 TickAlive</div>
+  </footer>
+</div>
+</body>
+</html>
