@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TickAlive — Cron heartbeat monitoring. Know the moment a job stops.</title>
+<meta name="description" content="Self-hosted dead-man's switch for cron jobs. One curl line to integrate, Telegram alerts when a job goes silent. Buy once, own it forever.">
+<meta name="theme-color" content="#1a2b4a">
+<meta property="og:title" content="TickAlive — Know the moment a job stops">
+<meta property="og:description" content="Self-hosted cron heartbeat monitoring. One curl line, instant Telegram alerts, buy once.">
+<meta property="og:type" content="website">
+<style>
+  :root{--ink:#1a2b4a;--accent:#c8a45c;--bg:#faf9f6;--paper:#fff;--border:#e2e8f0;--muted:#718096;--ok:#38a169;--danger:#e53e3e}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:#2d3748;line-height:1.7;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px}
+  a{color:inherit}
+  .nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid var(--border)}
+  .logo{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:.5px}
+  .logo span{color:var(--accent)}
+  .nav-links a{margin-left:24px;font-size:14px;text-decoration:none;color:var(--ink);font-weight:600}
+  .nav-links a:hover{color:var(--accent)}
+  .hero{text-align:center;padding:88px 0 72px}
+  .badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:5px 14px;margin-bottom:24px}
+  .hero h1{font-size:46px;line-height:1.18;color:var(--ink);letter-spacing:-1px;margin-bottom:20px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p.sub{font-size:19px;color:var(--muted);max-width:620px;margin:0 auto 32px}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;background:var(--ink);color:#fff;padding:14px 28px;text-decoration:none;border-radius:4px;font-size:15px;font-weight:700;border:none;cursor:pointer}
+  .btn:hover{opacity:.9}
+  .btn-accent{background:var(--accent)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+  .price-note{font-size:13px;color:var(--muted);margin-top:16px}
+  .price-note s{opacity:.6}
+  .terminal{background:#12203a;color:#e2e8f0;border-radius:8px;padding:20px 24px;max-width:640px;margin:40px auto 0;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;overflow-x:auto;box-shadow:0 12px 30px rgba(26,43,74,.18)}
+  .terminal .cmt{color:#7a8aa5}
+  .terminal .err{color:#f6ad55}
+  .terminal .ok{color:#68d391}
+  section{padding:64px 0;border-top:1px solid var(--border)}
+  .sec-head{text-align:center;margin-bottom:44px}
+  .sec-head h2{font-size:30px;color:var(--ink);letter-spacing:-.5px;margin-bottom:10px}
+  .sec-head p{color:var(--muted);font-size:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+  .card{background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:28px}
+  .card .ico{font-size:26px;margin-bottom:12px}
+  .card h3{font-size:17px;color:var(--ink);margin-bottom:8px}
+  .card p{font-size:14px;color:var(--muted)}
+  .problem{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:48px;text-align:center}
+  .problem h2{font-size:28px;margin-bottom:16px}
+  .problem p{color:#cbd5e0;max-width:640px;margin:0 auto;font-size:16px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+  th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--border)}
+  th{color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+  td.yes{color:var(--ok);font-weight:700}
+  td.no{color:var(--danger);font-weight:700}
+  .price-card{background:var(--paper);border:2px solid var(--accent);border-radius:10px;max-width:440px;margin:0 auto;padding:36px;text-align:center}
+  .price-card .amount{font-size:52px;font-weight:800;color:var(--ink);line-height:1}
+  .price-card .amount small{font-size:18px;font-weight:600;color:var(--muted)}
+  .price-card .was{color:var(--muted);text-decoration:line-through;font-size:15px;margin-top:6px}
+  .price-card ul{list-style:none;margin:24px 0;text-align:left;font-size:14px}
+  .price-card li{padding:8px 0 8px 26px;position:relative}
+  .price-card li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:800}
+  .faq{max-width:720px;margin:0 auto}
+  .faq details{border-bottom:1px solid var(--border);padding:16px 0}
+  .faq summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:15px}
+  .faq details p{color:var(--muted);font-size:14px;margin-top:10px}
+  footer{text-align:center;padding:48px 0;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
+  footer .logo{font-size:18px;margin-bottom:8px}
+  /* 痛点场景卡 */
+  .scenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:34px;text-align:left}
+  .scenario{background:#24365a;border:1px solid #32466d;border-top:3px solid var(--danger);border-radius:6px;padding:22px}
+  .scenario .tag{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#f6ad55}
+  .scenario h3{font-size:16px;color:#fff;margin:8px 0 6px}
+  .scenario p{font-size:13px;color:#cbd5e0}
+  /* Demo 模拟界面 */
+  .demo-mock{background:#12203a;border-radius:8px;padding:20px;max-width:760px;margin:0 auto 14px;box-shadow:0 12px 30px rgba(26,43,74,.18)}
+  .demo-mock .bar{height:10px;background:#1e3152;border-radius:6px;margin-bottom:18px;position:relative}
+  .demo-mock .bar::before{content:"";position:absolute;left:10px;top:3px;width:7px;height:4px;background:#4a5f80;border-radius:2px}
+  .mock-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#1b2c4a;border-radius:4px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#e2e8f0;flex-wrap:wrap}
+  .mock-row .name{font-weight:600}
+  .mock-row .meta{font-size:11px;color:#7a8aa5;margin-left:auto}
+  .mock-row .badge{font-size:11px;color:#fff;padding:3px 10px;border-radius:10px;font-weight:700;min-width:52px;text-align:center}
+  .b-up{background:#38a169}.b-late{background:#dd6b20}.b-down{background:#e53e3e}.b-pending{background:#718096}
+  .demo-note{font-size:12px;color:var(--muted);text-align:center;margin-bottom:28px}
+  .demo-list{list-style:none;max-width:640px;margin:0 auto;text-align:left}
+  .demo-list li{padding:10px 0 10px 30px;position:relative;font-size:15px;border-bottom:1px solid var(--border)}
+  .demo-list li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:800}
+  /* 社会认同 / 评价 */
+  .identity{text-align:center;font-size:16px;color:var(--muted);max-width:660px;margin:0 auto 36px}
+  .identity b{color:var(--ink)}
+  .quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+  .quote{background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:24px}
+  .quote .stars{color:var(--accent);font-size:14px;letter-spacing:2px}
+  .quote p{font-size:14px;margin:12px 0 18px;color:var(--ink);font-style:italic}
+  .quote .who{font-size:12px;color:var(--muted);font-weight:700}
+  .sample-flag{display:inline-block;font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);border:1px dashed var(--border);border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:middle}
+  .proof-note{font-size:11px;color:#a0aec0;text-align:center;margin-top:18px;max-width:680px;margin-left:auto;margin-right:auto}
+  /* 稀缺 */
+  .scarcity{background:#fff8e9;border:1px solid var(--accent);border-radius:8px;padding:14px 22px;text-align:center;font-size:14px;color:var(--ink);margin-bottom:20px}
+  .scarcity b{color:#b8860b}
+  @media(max-width:640px){.hero h1{font-size:34px}.nav-links a{margin-left:10px;font-size:12px}.problem{padding:32px 20px}.hero{padding:56px 0 48px}.mock-row .meta{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <div class="logo">Tick<span>Alive</span></div>
+    <div class="nav-links">
+      <a href="#demo">Demo</a>
+      <a href="#how">How it works</a>
+      <a href="#why">Why self-host</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#buy" class="btn" style="padding:9px 18px;font-size:13px;margin-left:12px">Get TickAlive</a>
+    </div>
+  </nav>
+</div>
+
+<header class="wrap">
+  <div class="hero">
+    <span class="badge">Self-hosted · Buy once</span>
+    <h1>Your cron jobs fail silently.<br><em>Know the moment they stop.</em></h1>
+    <p class="sub">A dead-man's switch for your backups, billing retries, and sync jobs. One curl line to plug in. If a job goes quiet, Telegram tells you — in seconds.</p>
+    <div class="cta-row">
+      <a href="#buy" class="btn btn-accent">Get TickAlive — $19</a>
+      <a href="#how" class="btn btn-ghost">See how it works</a>
+    </div>
+    <div class="price-note">Early bird <s>$19</s> $9 · first 100 users · one-time payment, no subscription</div>
+    <div class="terminal">
+<div><span class="cmt"># add one line at the end of your cron job</span></div>
+<div>0 2 * * * /backup.sh &amp;&amp; curl -fsS https://your-host/ping/41a96d09ad</div>
+<div>&nbsp;</div>
+<div><span class="cmt"># if the ping stops...</span></div>
+<div><span class="err">🚨 TickAlive ALERT</span> — Job "nightly-backup" has stopped sending heartbeats.</div>
+<div><span class="ok">✅ Recovered</span> — heartbeat is back. All good.</div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="problem">
+      <h2>Silent failure is the expensive kind.</h2>
+      <p>You don't fear downtime — you fear <em>not knowing</em> about it. Three ways it usually bites:</p>
+      <div class="scenarios">
+        <div class="scenario"><span class="tag">Backups</span><h3>"The backup stopped 3 weeks ago"</h3><p>You only find out on the day you actually need to restore — and there's nothing there.</p></div>
+        <div class="scenario"><span class="tag">Billing</span><h3>"Customers weren't charged"</h3><p>A retry job died quietly. Revenue drips away for a month before anyone notices.</p></div>
+        <div class="scenario"><span class="tag">Reports</span><h3>"A customer asked first"</h3><p>The export never ran. You learn about it from an angry email, not from your own systems.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <div class="sec-head"><h2>See it working. No signup needed.</h2><p>A live dashboard is already running — poke around, create a check, watch a status change. Free to try, credit card never asked.</p></div>
+    <div class="demo-mock">
+      <div class="bar"></div>
+      <div class="mock-row"><span class="name">nightly-db-backup</span><span class="meta">last ping 2 min ago</span><span class="badge b-up">Up</span></div>
+      <div class="mock-row"><span class="name">invoice-retry</span><span class="meta">overdue by 40 min</span><span class="badge b-late">Late</span></div>
+      <div class="mock-row"><span class="name">report-export</span><span class="meta">no heartbeat for 6 h</span><span class="badge b-down">Down</span></div>
+      <div class="mock-row"><span class="name">weekly-sync</span><span class="meta">not configured yet</span><span class="badge b-pending">New</span></div>
+    </div>
+    <div class="demo-note">Dashboard preview — four states, one glance.</div>
+    <ul class="demo-list">
+      <li>Log in to the live demo and create a check</li>
+      <li>Copy its unique ping URL — one curl line to plug in</li>
+      <li>Stop the heartbeat and watch it go Late → Down → alert</li>
+      <li>Restart it and see the recovery notification fire</li>
+    </ul>
+    <div class="cta-row" style="margin-top:28px">
+      <a href="https://demo.tickalive.com/?action=login" class="btn btn-accent">Open the live demo</a>
+      <a href="https://demo.tickalive.com/?action=login" class="btn btn-ghost">Read-only look</a>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head"><h2>One line in. Alerts out.</h2><p>No agents, no metrics pipeline, no 747 to cross the street.</p></div>
+    <div class="grid">
+      <div class="card"><div class="ico">⌁</div><h3>1. Create a check</h3><p>Name your job, set its expected interval and a grace window. Get a unique ping URL.</p></div>
+      <div class="card"><div class="ico">↗</div><h3>2. Add one curl</h3><p>Append a single curl line to the end of your cron job. It pings on success.</p></div>
+      <div class="card"><div class="ico">📲</div><h3>3. Get notified</h3><p>Miss a heartbeat? Telegram alerts you. When it recovers, you get a note too.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="sec-head"><h2>Why self-host and buy once</h2><p>Monitoring is infrastructure. You should own it.</p></div>
+    <table>
+      <thead><tr><th></th><th>TickAlive</th><th>SaaS monitors</th><th>Prometheus + AlertManager</th></tr></thead>
+      <tbody>
+        <tr><td>Payment</td><td class="yes">$19 once</td><td>$8–9 / month forever</td><td>Free, but your time</td></tr>
+        <tr><td>Your data</td><td class="yes">On your server</td><td class="no">On someone else's</td><td class="yes">On your server</td></tr>
+        <tr><td>Setup</td><td class="yes">One Docker command</td><td class="yes">Sign up</td><td class="no">Hours of config</td></tr>
+        <tr><td>Works on a 1-core VPS</td><td class="yes">Yes (&lt;100MB)</td><td class="yes">Yes</td><td class="no">Not really</td></tr>
+        <tr><td>Catch silent cron failures</td><td class="yes">Exactly what it does</td><td class="yes">Yes</td><td class="no">Wrong tool</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="grid">
+      <div class="card"><div class="ico">🔒</div><h3>Data stays yours</h3><p>SQLite in a single file on your own machine. No cloud, no telemetry, no third party.</p></div>
+      <div class="card"><div class="ico">⚡</div><h3>Tiny footprint</h3><p>Two containers, under 100MB. Runs happily on a $5 VPS or a Raspberry Pi.</p></div>
+      <div class="card"><div class="ico">♾️</div><h3>No job limits</h3><p>One purchase covers unlimited checks on as many of your own machines as you like.</p></div>
+      <div class="card"><div class="ico">🤖</div><h3>AI-queryable (v1.0)</h3><p>MCP integration coming — ask your AI assistant "did any cron job fail last night?"</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="reviews">
+  <div class="wrap">
+    <div class="sec-head"><h2>Built by an indie dev, for indie devs.</h2><p>The kind of tool its author actually wants to use — no VC roadmap, no upsell, no data harvest.</p></div>
+    <p class="identity">If you run a few VPS, a homelab, or client sites on a shoestring, <b>this was built for you</b>. The problem is real enough that other monitoring tools describe it in almost the same words:</p>
+    <div class="quotes">
+      <div class="quote">
+        <div class="stars">★★★★★</div>
+        <p>"Your nightly backup has been failing for three weeks. You find out when a customer asks why their report is missing."</p>
+        <div class="who">— CronSignal.com, on the exact failure mode</div>
+      </div>
+      <div class="quote">
+        <div class="stars">★★★★★</div>
+        <p>"We built it because we got tired of paying monthly for something that just pings a URL. One purchase. Your server. Done."</p>
+        <div class="who">— The TickAlive principle <span class="sample-flag">example quote</span></div>
+      </div>
+      <div class="quote">
+        <div class="stars">★★★★★</div>
+        <p>"The best monitoring is the kind you forget about — until the one night it saves you. That's the whole idea."</p>
+        <div class="who">— Design note <span class="sample-flag">example quote</span></div>
+      </div>
+    </div>
+    <p class="proof-note">The first quote is a verifiable public statement from a competing product. Quotes marked "example quote" are illustrative placeholders — replace with real customer testimonials after launch. Publishing fabricated reviews would be dishonest, so they are clearly flagged.</p>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="sec-head"><h2>Simple pricing</h2><p>Buy it once. Use it forever.</p></div>
+    <div class="scarcity">⚡ <b>Early bird:</b> $9 for the first 100 users — then back to $19. No subscription, ever.</div>
+    <div class="price-card">
+      <div class="amount">$19 <small>one-time</small></div>
+      <div class="was">Early bird $9 — first 100 users</div>
+      <ul>
+        <li>Unlimited monitored jobs</li>
+        <li>Self-host on any number of your machines</li>
+        <li>Docker image + source + deployment guide</li>
+        <li>Free updates within the major version</li>
+        <li>No subscription, no account, no lock-in</li>
+      </ul>
+      <a href="#buy" class="btn btn-accent" style="width:100%">Get TickAlive</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><h2>Questions</h2></div>
+    <div class="faq">
+      <details><summary>What happens if the monitoring server goes down?</summary><p>TickAlive is self-hosted, so its reliability is your server's reliability. Most people run it on a machine that is independent of the jobs being monitored, so a failure of one does not hide the other.</p></details>
+      <details><summary>Why Telegram and not email / Slack / Discord?</summary><p>The first version does one thing well: Telegram pushes reach your phone instantly. More channels are on the roadmap. We deliberately avoided a big-but-shallow alert matrix.</p></details>
+      <details><summary>Do I need to keep paying for updates?</summary><p>No. A one-time purchase includes free updates within the current major version. Cross-major upgrades get a discount, never a forced re-subscription.</p></details>
+      <details><summary>How is this different from healthchecks.io?</summary><p>healthchecks.io is a SaaS that charges per job and keeps your data on their servers. TickAlive is buy-once, self-hosted, and unlimited — you own the whole thing.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="buy">
+  <div class="wrap">
+    <div class="problem">
+      <h2>Stop finding out from a customer.</h2>
+      <p style="margin-bottom:24px">One line of curl. One-time $19. Know the moment a job stops.</p>
+      <a href="https://demo.tickalive.com/?action=login" class="btn btn-accent" style="font-size:16px;padding:16px 36px">Try the live demo</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logo">Tick<span>Alive</span></div>
+    <div>TickAlive · Cron heartbeat monitoring — know the moment a job stops.</div>
+    <div style="margin-top:8px">
+      <a href="privacy.html" style="color:var(--muted);margin:0 8px">Privacy</a>·
+      <a href="terms.html" style="color:var(--muted);margin:0 8px">Terms</a>·
+      <a href="cookies.html" style="color:var(--muted);margin:0 8px">Cookies</a>·
+      <a href="mailto:hello@tickalive.com" style="color:var(--muted);margin:0 8px">Contact</a>
+    </div>
+    <div style="margin-top:8px">© 2026 TickAlive</div>
+  </div>
+</footer>
+</body>
+</html>
