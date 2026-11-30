@@ -17,21 +17,26 @@ Cloudflare Pages（全球 CDN + 自动 HTTPS）
 
 产品 demo（`demo.tickalive.com`）仍在原服务器 43.130.227.74，与本主页完全独立。
 
+## 进度（2026-11-30 更新）
+
+| 步骤 | 状态 |
+|---|---|
+| GitHub 组织 `tickalive` + 仓库 `site` | ✅ 完成 |
+| 落地页 8 个文件推送到 `main` 分支 | ✅ 完成（API 直传，见下方说明） |
+| Cloudflare 添加站点 + NS 迁移 | ⏳ 待用户操作 |
+| Pages 项目 + 绑定 `tickalive.com` | ⏳ 待用户操作 |
+
+仓库地址：https://github.com/tickalive/site （Public，分支 `main`，9 个 commit）
+
 ## 你需要操作的步骤（按顺序）
 
-### 第 1 步：GitHub 建仓库并推送（我可代做，需你先授权 gh）
+### 第 1 步：GitHub 推送 ✅ 已完成
 
-```bash
-# 若用 GitHub CLI（需先 gh auth login）
-gh repo create tickalive/site --public --source=. --remote=origin --push
+仓库已建好，8 个文件已全部推送到 `main`。
 
-# 或手动：GitHub 网页建空仓库 site，然后
-git remote add origin git@github.com:tickalive/site.git
-git branch -M main
-git push -u origin main
-```
+**踩坑记录**（沙箱环境特有，供参考）：沙箱网络对 GitHub SSH（22/443）在握手阶段拦截、`git push` 经 HTTPS 返回 502，最终用 **GitHub REST API `PUT /contents/{file}`** 逐文件上传成功。若你有正常网络，直接 `git clone` → 改文件 → `git push` 即可。
 
-仓库内容（纯静态，共 6 个文件）：
+仓库内容（纯静态，共 8 个文件）：
 
 | 文件 | 用途 |
 |---|---|
@@ -40,6 +45,8 @@ git push -u origin main
 | `privacy.html` | 隐私政策（GDPR + CCPA/CPRA） |
 | `terms.html` | 服务条款（授权范围、退款、责任限制） |
 | `cookies.html` | Cookie 政策（仅 demo 的 PHPSESSID） |
+| `DEPLOY.md` | 本部署指南 |
+| `.gitignore` | 忽略系统文件 |
 | `_headers` | 安全响应头 + 缓存策略 |
 
 **上线前必须处理**：三个法律页面里共 28 处红色 `TODO` 是待你填的法定信息（实体名称/地址、适用法律、退款政策、处理者清单、国际传输依据等）。这些我不能替你编造。填完后建议由合资格律师按欧盟/英国/加州 reviewing 一遍再发布——文档顶部已注明"非法律意见"。
@@ -85,6 +92,7 @@ dig tickalive.com NS                       # 显示 cloudflare.com 的 NS
 
 ## 注意事项
 
+- **安全**：本次代推使用的 fine-grained PAT 曾在对话中明文出现，用完后请立即到 https://github.com/settings/personal-access-tokens **revoke**（CF Pages 连接 Git 时会重新授权，不受影响）。
 - `_headers` 文件已配置安全响应头 + 首页缓存 1 小时，CF Pages 原生识别。
 - 落地页无 JS、无外部字体、无第三方脚本 —— 满分 PageSpeed，符合"免运维"目标。
 - NS 迁移期间 DNS 有短暂不生效窗口，建议避开业务高峰（当前 demo 在独立域名，不受影响）。
