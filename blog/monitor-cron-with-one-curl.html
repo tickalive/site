@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitor Any Cron Job With One Line of curl — TickAlive Blog</title>
+<meta name="description" content="A dead-man's switch in a single command: no agent, no daemon, no SDK — just a heartbeat your cron already knows how to send.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.tickalive.com/blog/monitor-cron-with-one-curl.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:title" content="Monitor Any Cron Job With One Line of curl">
+<meta property="og:description" content="A dead-man's switch in a single command: no agent, no daemon, no SDK — just a heartbeat your cron already knows how to send.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.tickalive.com/blog/monitor-cron-with-one-curl.html">
+<meta property="og:site_name" content="TickAlive">
+<meta property="article:published_time" content="2026-11-30">
+<meta property="article:author" content="TickAlive">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Monitor Any Cron Job With One Line of curl">
+<meta name="twitter:description" content="A dead-man's switch in a single command: no agent, no daemon, no SDK — just a heartbeat your cron already knows how to send.">
+<meta name="twitter:image" content="https://www.tickalive.com/og-image.png">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Monitor Any Cron Job With One Line of curl",
+  "description": "A dead-man's switch in a single command: no agent, no daemon, no SDK — just a heartbeat your cron already knows how to send.",
+  "datePublished": "2026-11-30",
+  "dateModified": "2026-11-30",
+  "author": {"@type": "Organization", "name": "TickAlive"},
+  "publisher": {"@type": "Organization", "name": "TickAlive", "url": "https://www.tickalive.com/"},
+  "mainEntityOfPage": "https://www.tickalive.com/blog/monitor-cron-with-one-curl.html",
+  "image": "https://www.tickalive.com/og-image.png"
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a href="/" class="logo">Tick<span>Alive</span></a>
+    <div class="nav-links">
+      <a href="/#demo">Demo</a>
+      <a href="/#how">How it works</a>
+      <a href="/blog/">Blog</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#buy" class="btn nav-cta">Get TickAlive</a>
+    </div>
+  </nav>
+</div>
+
+<article class="wrap post">
+  <div class="page-head">
+    <h1>Monitor Any Cron Job With One Line of curl</h1>
+    <div class="meta">Tutorial · 2026-12-07 · 5 min read</div>
+  </div>
+  <p class="lead">You do not need to install an agent on every server to watch a cron job. Cron already knows how to run a command — so the entire monitoring system can be one more command at the end of the job.</p>
+  <p>The trick is to invert the usual monitoring logic. Rather than installing something that watches the job, you make the job itself report that it finished. This is a <strong>dead-man's switch</strong>: silence is the alarm.</p>
+
+  <h2>The one line</h2>
+  <p>At the end of a job, append a curl call to a unique heartbeat URL:</p>
+  <pre><code>0 2 * * * /opt/backup.sh &amp;&amp; curl -fsS https://your-host/ping/41a96d09ad</code></pre>
+  <p>That is the whole integration. The <code>&amp;&amp;</code> is what makes it meaningful: the heartbeat is sent <em>only if</em> the script exits successfully. If the script fails, or never runs, no heartbeat arrives.</p>
+
+  <h2>Why <code>-fsS</code> matters</h2>
+  <ul>
+    <li><code>-f</code> — fail on HTTP errors, so a bad response is not mistaken for success.</li>
+    <li><code>-s</code> — silent, so the heartbeat does not spam your cron mail.</li>
+    <li><code>-S</code> — but still show errors when something actually goes wrong.</li>
+  </ul>
+  <p>Together they make the heartbeat invisible when healthy and loud when broken.</p>
+
+  <h2>Set the deadline correctly</h2>
+  <p>Two numbers define when an alert fires: the <strong>period</strong> (how often the job should check in) and the <strong>grace period</strong> (how late it may be). A daily backup might use a 1440-minute period with a 30-minute grace — if no heartbeat arrives by 02:30, something is wrong.</p>
+  <pre><code># every 5 minutes, allow 2 minutes of slack
+*/5 * * * * /opt/sync.sh &amp;&amp; curl -fsS https://your-host/ping/your-short-id</code></pre>
+  <div class="note">Set the grace period longer than the job's worst realistic runtime. A backup that sometimes takes 40 minutes needs at least a 45-minute grace, or you will train yourself to ignore alerts.</div>
+
+  <h2>Why not just use cron mail?</h2>
+  <p>Cron can email output, but that assumes mail delivery works, somebody reads the inbox, and the job actually ran. A job that never starts sends no mail. A heartbeat monitor detects the absence of the signal itself — which is a fundamentally more reliable check.</p>
+
+  <h2>Where the heartbeat URL comes from</h2>
+  <p>A monitoring service issues each check a unique, unguessable short ID. That ID is the only thing exposed to the job. No credentials live in the crontab, and a leaked URL reveals only that one check's existence.</p>
+  <p>With a self-hosted tool like <a href="/">TickAlive</a>, the heartbeat endpoint runs on your own host and the alert goes out through Telegram or WeCom. The <a href="/telegram-alert-cron-failure.html">next guide</a> walks through the notification side.</p>
+  <div class="post-cta">
+    <h2>Know the moment a job stops</h2>
+    <p>TickAlive is a self-hosted dead-man's switch for cron jobs. One curl line to plug in — Telegram or WeCom alerts when a job goes quiet.</p>
+    <a href="/#buy" class="btn btn-accent">Get TickAlive — $19</a>
+  </div>
+  <div class="tags"><span>cron</span><span>curl</span><span>dead-man's switch</span></div>
+  <div class="post-nav">
+    <a href="/blog/">← All articles</a>
+    <a href="telegram-alert-cron-failure.html">Next article →</a>
+  </div>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="logo">Tick<span>Alive</span></div>
+    <div>TickAlive · Cron heartbeat monitoring — know the moment a job stops.</div>
+    <div class="footer-links">
+      <a href="/">Home</a>·
+      <a href="/blog/">Blog</a>·
+      <a href="/privacy.html">Privacy</a>·
+      <a href="/terms.html">Terms</a>·
+      <a href="/cookies.html">Cookies</a>·
+      <a href="mailto:hello@tickalive.com">Contact</a>
+    </div>
+    <div class="footer-copy">© 2026 TickAlive</div>
+  </div>
+</footer>
+</body>
+</html>
