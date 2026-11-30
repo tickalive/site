@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Keep crawlers away from nothing on this static marketing site.
+# The live app lives on demo.tickalive.com and is not part of this host.
+
+Sitemap: https://www.tickalive.com/sitemap.xml
