@@ -9,98 +9,7 @@
 <meta property="og:title" content="TickAlive — Know the moment a job stops">
 <meta property="og:description" content="Self-hosted cron heartbeat monitoring. One curl line, instant Telegram alerts, buy once.">
 <meta property="og:type" content="website">
-<style>
-  :root{--ink:#1a2b4a;--accent:#c8a45c;--bg:#faf9f6;--paper:#fff;--border:#e2e8f0;--muted:#718096;--ok:#38a169;--danger:#e53e3e}
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:#2d3748;line-height:1.7;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:960px;margin:0 auto;padding:0 24px}
-  a{color:inherit}
-  .nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid var(--border)}
-  .logo{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:.5px}
-  .logo span{color:var(--accent)}
-  .nav-links a{margin-left:24px;font-size:14px;text-decoration:none;color:var(--ink);font-weight:600}
-  .nav-links a:hover{color:var(--accent)}
-  .hero{text-align:center;padding:88px 0 72px}
-  .badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:5px 14px;margin-bottom:24px}
-  .hero h1{font-size:46px;line-height:1.18;color:var(--ink);letter-spacing:-1px;margin-bottom:20px}
-  .hero h1 em{font-style:normal;color:var(--accent)}
-  .hero p.sub{font-size:19px;color:var(--muted);max-width:620px;margin:0 auto 32px}
-  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-  .btn{display:inline-block;background:var(--ink);color:#fff;padding:14px 28px;text-decoration:none;border-radius:4px;font-size:15px;font-weight:700;border:none;cursor:pointer}
-  .btn:hover{opacity:.9}
-  .btn-accent{background:var(--accent)}
-  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
-  .price-note{font-size:13px;color:var(--muted);margin-top:16px}
-  .price-note s{opacity:.6}
-  .terminal{background:#12203a;color:#e2e8f0;border-radius:8px;padding:20px 24px;max-width:640px;margin:40px auto 0;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;overflow-x:auto;box-shadow:0 12px 30px rgba(26,43,74,.18)}
-  .terminal .cmt{color:#7a8aa5}
-  .terminal .err{color:#f6ad55}
-  .terminal .ok{color:#68d391}
-  section{padding:64px 0;border-top:1px solid var(--border)}
-  .sec-head{text-align:center;margin-bottom:44px}
-  .sec-head h2{font-size:30px;color:var(--ink);letter-spacing:-.5px;margin-bottom:10px}
-  .sec-head p{color:var(--muted);font-size:16px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-  .card{background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:28px}
-  .card .ico{font-size:26px;margin-bottom:12px}
-  .card h3{font-size:17px;color:var(--ink);margin-bottom:8px}
-  .card p{font-size:14px;color:var(--muted)}
-  .problem{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:48px;text-align:center}
-  .problem h2{font-size:28px;margin-bottom:16px}
-  .problem p{color:#cbd5e0;max-width:640px;margin:0 auto;font-size:16px}
-  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
-  th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--border)}
-  th{color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
-  td.yes{color:var(--ok);font-weight:700}
-  td.no{color:var(--danger);font-weight:700}
-  .price-card{background:var(--paper);border:2px solid var(--accent);border-radius:10px;max-width:440px;margin:0 auto;padding:36px;text-align:center}
-  .price-card .amount{font-size:52px;font-weight:800;color:var(--ink);line-height:1}
-  .price-card .amount small{font-size:18px;font-weight:600;color:var(--muted)}
-  .price-card .was{color:var(--muted);text-decoration:line-through;font-size:15px;margin-top:6px}
-  .price-card ul{list-style:none;margin:24px 0;text-align:left;font-size:14px}
-  .price-card li{padding:8px 0 8px 26px;position:relative}
-  .price-card li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:800}
-  .faq{max-width:720px;margin:0 auto}
-  .faq details{border-bottom:1px solid var(--border);padding:16px 0}
-  .faq summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:15px}
-  .faq details p{color:var(--muted);font-size:14px;margin-top:10px}
-  footer{text-align:center;padding:48px 0;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
-  footer .logo{font-size:18px;margin-bottom:8px}
-  /* 痛点场景卡 */
-  .scenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:34px;text-align:left}
-  .scenario{background:#24365a;border:1px solid #32466d;border-top:3px solid var(--danger);border-radius:6px;padding:22px}
-  .scenario .tag{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#f6ad55}
-  .scenario h3{font-size:16px;color:#fff;margin:8px 0 6px}
-  .scenario p{font-size:13px;color:#cbd5e0}
-  /* Demo 模拟界面 */
-  .demo-mock{background:#12203a;border-radius:8px;padding:20px;max-width:760px;margin:0 auto 14px;box-shadow:0 12px 30px rgba(26,43,74,.18)}
-  .demo-mock .bar{height:10px;background:#1e3152;border-radius:6px;margin-bottom:18px;position:relative}
-  .demo-mock .bar::before{content:"";position:absolute;left:10px;top:3px;width:7px;height:4px;background:#4a5f80;border-radius:2px}
-  .mock-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#1b2c4a;border-radius:4px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#e2e8f0;flex-wrap:wrap}
-  .mock-row .name{font-weight:600}
-  .mock-row .meta{font-size:11px;color:#7a8aa5;margin-left:auto}
-  .mock-row .badge{font-size:11px;color:#fff;padding:3px 10px;border-radius:10px;font-weight:700;min-width:52px;text-align:center}
-  .b-up{background:#38a169}.b-late{background:#dd6b20}.b-down{background:#e53e3e}.b-pending{background:#718096}
-  .demo-note{font-size:12px;color:var(--muted);text-align:center;margin-bottom:28px}
-  .demo-list{list-style:none;max-width:640px;margin:0 auto;text-align:left}
-  .demo-list li{padding:10px 0 10px 30px;position:relative;font-size:15px;border-bottom:1px solid var(--border)}
-  .demo-list li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:800}
-  /* 社会认同 / 评价 */
-  .identity{text-align:center;font-size:16px;color:var(--muted);max-width:660px;margin:0 auto 36px}
-  .identity b{color:var(--ink)}
-  .quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
-  .quote{background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:24px}
-  .quote .stars{color:var(--accent);font-size:14px;letter-spacing:2px}
-  .quote p{font-size:14px;margin:12px 0 18px;color:var(--ink);font-style:italic}
-  .quote .who{font-size:12px;color:var(--muted);font-weight:700}
-  .sample-flag{display:inline-block;font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);border:1px dashed var(--border);border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:middle}
-  .proof-note{font-size:11px;color:#a0aec0;text-align:center;margin-top:18px;max-width:680px;margin-left:auto;margin-right:auto}
-  /* 稀缺 */
-  .scarcity{background:#fff8e9;border:1px solid var(--accent);border-radius:8px;padding:14px 22px;text-align:center;font-size:14px;color:var(--ink);margin-bottom:20px}
-  .scarcity b{color:#b8860b}
-  @media(max-width:640px){.hero h1{font-size:34px}.nav-links a{margin-left:10px;font-size:12px}.problem{padding:32px 20px}.hero{padding:56px 0 48px}.mock-row .meta{display:none}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
@@ -112,7 +21,7 @@
       <a href="#why">Why self-host</a>
       <a href="#reviews">Reviews</a>
       <a href="#pricing">Pricing</a>
-      <a href="#buy" class="btn" style="padding:9px 18px;font-size:13px;margin-left:12px">Get TickAlive</a>
+      <a href="#buy" class="btn nav-cta">Get TickAlive</a>
     </div>
   </nav>
 </div>
@@ -169,7 +78,7 @@
       <li>Stop the heartbeat and watch it go Late → Down → alert</li>
       <li>Restart it and see the recovery notification fire</li>
     </ul>
-    <div class="cta-row" style="margin-top:28px">
+    <div class="cta-row cta-spaced">
       <a href="https://demo.tickalive.com/?action=login" class="btn btn-accent">Open the live demo</a>
       <a href="https://demo.tickalive.com/?action=login" class="btn btn-ghost">Read-only look</a>
     </div>
@@ -253,7 +162,7 @@
         <li>Free updates within the major version</li>
         <li>No subscription, no account, no lock-in</li>
       </ul>
-      <a href="#buy" class="btn btn-accent" style="width:100%">Get TickAlive</a>
+      <a href="#buy" class="btn btn-accent btn-block">Get TickAlive</a>
     </div>
   </div>
 </section>
@@ -274,8 +183,8 @@
   <div class="wrap">
     <div class="problem">
       <h2>Stop finding out from a customer.</h2>
-      <p style="margin-bottom:24px">One line of curl. One-time $19. Know the moment a job stops.</p>
-      <a href="https://demo.tickalive.com/?action=login" class="btn btn-accent" style="font-size:16px;padding:16px 36px">Try the live demo</a>
+      <p class="buy-lead">One line of curl. One-time $19. Know the moment a job stops.</p>
+      <a href="https://demo.tickalive.com/?action=login" class="btn btn-accent btn-lg">Try the live demo</a>
     </div>
   </div>
 </section>
@@ -284,13 +193,13 @@
   <div class="wrap">
     <div class="logo">Tick<span>Alive</span></div>
     <div>TickAlive · Cron heartbeat monitoring — know the moment a job stops.</div>
-    <div style="margin-top:8px">
-      <a href="privacy.html" style="color:var(--muted);margin:0 8px">Privacy</a>·
-      <a href="terms.html" style="color:var(--muted);margin:0 8px">Terms</a>·
-      <a href="cookies.html" style="color:var(--muted);margin:0 8px">Cookies</a>·
-      <a href="mailto:hello@tickalive.com" style="color:var(--muted);margin:0 8px">Contact</a>
+    <div class="footer-links">
+      <a href="privacy.html">Privacy</a>·
+      <a href="terms.html">Terms</a>·
+      <a href="cookies.html">Cookies</a>·
+      <a href="mailto:hello@tickalive.com">Contact</a>
     </div>
-    <div style="margin-top:8px">© 2026 TickAlive</div>
+    <div class="footer-copy">© 2026 TickAlive</div>
   </div>
 </footer>
 </body>
