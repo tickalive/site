@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>TickAlive Blog</title>
+  <link>https://www.tickalive.com/blog/</link>
+  <description>Practical guides on cron jobs, silent failures, and self-hosted job monitoring.</description>
+  <language>en</language>
+  <lastBuildDate>Mon, 30 Nov 2026 00:00:00 +0000</lastBuildDate>
+  <atom:link href="https://www.tickalive.com/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>Why Your Cron Jobs Fail Silently (And How to Catch It)</title>
+    <link>https://www.tickalive.com/blog/why-cron-jobs-fail-silently.html</link>
+    <guid>https://www.tickalive.com/blog/why-cron-jobs-fail-silently.html</guid>
+    <pubDate>Mon, 30 Nov 2026 00:00:00 +0000</pubDate>
+    <description>Cron rarely crashes loudly. Four quiet failure modes — and the single signal that catches all of them.</description>
+  </item>
+  <item>
+    <title>Monitor Any Cron Job With One Line of curl</title>
+    <link>https://www.tickalive.com/blog/monitor-cron-with-one-curl.html</link>
+    <guid>https://www.tickalive.com/blog/monitor-cron-with-one-curl.html</guid>
+    <pubDate>Mon, 30 Nov 2026 00:00:00 +0000</pubDate>
+    <description>A dead-man's switch in a single command: no agent, no daemon, just a heartbeat your cron already knows how to send.</description>
+  </item>
+  <item>
+    <title>Get a Telegram Alert the Moment a Bash Script Fails</title>
+    <link>https://www.tickalive.com/blog/telegram-alert-cron-failure.html</link>
+    <guid>https://www.tickalive.com/blog/telegram-alert-cron-failure.html</guid>
+    <pubDate>Mon, 30 Nov 2026 00:00:00 +0000</pubDate>
+    <description>Wire a cron job to a Telegram bot so a stopped backup pings your phone — with a copy-pasteable setup.</description>
+  </item>
+  <item>
+    <title>A Self-Hosted Alternative to Healthchecks.io You Buy Once</title>
+    <link>https://www.tickalive.com/blog/healthchecks-alternative.html</link>
+    <guid>https://www.tickalive.com/blog/healthchecks-alternative.html</guid>
+    <pubDate>Mon, 30 Nov 2026 00:00:00 +0000</pubDate>
+    <description>When hosted cron monitoring stops making sense, and what to weigh when moving to a self-hosted dead-man's switch.</description>
+  </item>
+</channel>
+</rss>
