@@ -5,8 +5,15 @@
   <link>https://www.tickalive.com/blog/</link>
   <description>Practical guides on cron jobs, silent failures, and self-hosted job monitoring.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 30 Nov 2026 00:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Mon, 07 Dec 2026 00:00:00 +0000</lastBuildDate>
   <atom:link href="https://www.tickalive.com/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>How to Monitor systemd Timers (They Fail Differently Than Cron)</title>
+    <link>https://www.tickalive.com/blog/monitor-systemd-timers.html</link>
+    <guid>https://www.tickalive.com/blog/monitor-systemd-timers.html</guid>
+    <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+    <description>The four ways systemd timers stop doing their job while staying green — and the ExecStartPost heartbeat that catches them all.</description>
+  </item>
   <item>
     <title>Why Your Cron Jobs Fail Silently (And How to Catch It)</title>
     <link>https://www.tickalive.com/blog/why-cron-jobs-fail-silently.html</link>
