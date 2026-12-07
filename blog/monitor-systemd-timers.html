@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Monitor systemd Timers (They Fail Differently Than Cron) — TickAlive Blog</title>
+<meta name="description" content="systemd timers hide failures behind a green 'active' status. Here's how timers actually break, how to troubleshoot them, and how to add a heartbeat.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.tickalive.com/blog/monitor-systemd-timers.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:title" content="How to Monitor systemd Timers (They Fail Differently Than Cron)">
+<meta property="og:description" content="systemd timers hide failures behind a green 'active' status. Here's how timers actually break, how to troubleshoot them, and how to add a heartbeat.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.tickalive.com/blog/monitor-systemd-timers.html">
+<meta property="og:site_name" content="TickAlive">
+<meta property="article:published_time" content="2026-12-07">
+<meta property="article:author" content="TickAlive">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to Monitor systemd Timers (They Fail Differently Than Cron)">
+<meta name="twitter:description" content="systemd timers hide failures behind a green 'active' status. Here's how timers actually break, how to troubleshoot them, and how to add a heartbeat.">
+<meta name="twitter:image" content="https://www.tickalive.com/og-image.png">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "How to Monitor systemd Timers (They Fail Differently Than Cron)",
+  "description": "systemd timers hide failures behind a green 'active' status. Here's how timers actually break, how to troubleshoot them, and how to add a heartbeat.",
+  "datePublished": "2026-12-07",
+  "dateModified": "2026-12-07",
+  "author": {"@type": "Organization", "name": "TickAlive"},
+  "publisher": {"@type": "Organization", "name": "TickAlive", "url": "https://www.tickalive.com/"},
+  "mainEntityOfPage": "https://www.tickalive.com/blog/monitor-systemd-timers.html",
+  "image": "https://www.tickalive.com/og-image.png"
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a href="/" class="logo">Tick<span>Alive</span></a>
+    <div class="nav-links">
+      <a href="/#demo">Demo</a>
+      <a href="/#how">How it works</a>
+      <a href="/blog/">Blog</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#buy" class="btn nav-cta">Get TickAlive</a>
+    </div>
+  </nav>
+</div>
+
+<article class="wrap post">
+  <div class="page-head">
+    <h1>How to Monitor systemd Timers (They Fail Differently Than Cron)</h1>
+    <div class="meta">Tutorial · 2026-12-07 · 7 min read</div>
+  </div>
+  <p class="lead">More distros are shipping systemd timers instead of cron these days — certbot, apt unattended-upgrades, logrotate, and plenty of your own jobs. Timers are great, but they fail in ways cron doesn't, and <code>systemctl status</code> showing green tells you almost nothing about whether your job actually ran.</p>
+  <p>If you already read the guide on <a href="/blog/why-cron-jobs-fail-silently.html">why cron jobs fail silently</a>, this is the systemd counterpart: the four ways a timer stops doing its job, how to diagnose each one, and the one-line heartbeat that catches them all.</p>
+
+  <h2>First: a timer is two units, and only one does the work</h2>
+  <p>Every <code>foo.timer</code> triggers a corresponding <code>foo.service</code>. The timer is just the alarm clock; the service is the actual job. This split is the source of most confusion — a timer can be perfectly <code>active (waiting)</code> while the service behind it has been failing for weeks.</p>
+  <pre><code># what did the timer schedule, and when did it last fire?
+systemctl list-timers --all
+
+# is the *service* healthy, not the timer?
+systemctl status backup.service
+
+# what actually happened last run?
+journalctl -u backup.service -n 50 --no-pager</code></pre>
+  <p>Start every investigation with <code>list-timers --all</code>. The <strong>LAST</strong> and <strong>NEXT</strong> columns are your ground truth: if "next elapse" is far in the past or "last trigger" is stale, the timer didn't fire — everything else is detail.</p>
+
+  <h2>Failure mode 1: the service runs and fails</h2>
+  <p>This is the most common case. The timer fires on schedule, systemd starts the service, the script exits non-zero, systemd marks the service <code>failed</code> — and moves on to the next elapse. Nothing alerts you unless you're reading <code>journalctl</code> daily.</p>
+  <p>Diagnose with the service journal, and look for the exit code:</p>
+  <pre><code>journalctl -u backup.service --since "24 hours ago"
+# look for: "Main process exited, code=exited, status=1/FAILURE"</code></pre>
+
+  <h2>Failure mode 2: conditions silently skip the job</h2>
+  <p>systemd services support <code>Condition*=</code> directives, and when a condition fails, systemd <em>skips</em> the unit and reports it as successful. A job guarded by <code>ConditionPathExists=/mnt/nas</code> will quietly do nothing every time the NAS mount is missing. The timer stays green, the service is <code>skipped</code>, and nobody is told.</p>
+  <pre><code># skipped runs are visible here, not in status
+journalctl -u backup.service | grep -i "condition"</code></pre>
+  <p>Cron has no equivalent of this — which is exactly why people overlook it when migrating to timers.</p>
+
+  <h2>Failure mode 3: the schedule math isn't what you assumed</h2>
+  <p>Timers have more timing knobs than cron, and three of them routinely surprise people:</p>
+  <ul>
+    <li><strong><code>AccuracySec</code></strong> — defaults to 1 minute, so the job may start up to a minute late. Harmless alone, but it coarsens any "expected time" reasoning.</li>
+    <li><strong><code>RandomizedDelaySec</code></strong> — deliberately shifts the start by a random amount (distros set this on their own timers to spread load). Your 3:00 AM job may legitimately run at 3:47.</li>
+    <li><strong><code>Persistent=true</code></strong> — if the machine was off at the scheduled time, the job runs at boot. Good for laptops, but it means "ran" and "ran when scheduled" are different questions.</li>
+  </ul>
+  <p>None of these are bugs — but they all make naive "did it run at 02:00?" checks false-alarm. A monitor that understands grace periods instead of exact timestamps doesn't care.</p>
+
+  <h2>Failure mode 4: the timer itself dies</h2>
+  <p>Rare, but real: a typo in <code>OnCalendar=</code> fails the timer unit at <code>systemctl enable</code> time (or silently never elapses), a bad <code>Unit=</code> reference points at a service that doesn't exist, or the timer gets masked during cleanup. Check with:</p>
+  <pre><code>systemctl status backup.timer
+systemd-analyze calendar "Mon..Fri 02:00"   # verify OnCalendar syntax</code></pre>
+
+  <h2>Don't poll status — send a heartbeat</h2>
+  <p>You could write a script that scrapes <code>list-timers</code> and greps journals. That works until the checking script itself breaks, and then you're back to silent failure — one level up. The sturdier pattern is the same one cron uses: the job reports success, and a dead-man's switch alerts when the report stops arriving.</p>
+  <p>The cleanest hook for systemd is <code>ExecStartPost=</code> in the service unit. It runs only after the main process exits successfully — which covers failure modes 1 and 2 automatically, because a failed or skipped service never sends a heartbeat:</p>
+  <pre><code># /etc/systemd/system/backup.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/backup.sh
+ExecStartPost=/usr/bin/curl -fsS --max-time 10 \
+  https://monitor.example.com/ping/YOUR-ID</code></pre>
+  <pre><code>systemctl daemon-reload
+systemctl restart backup.timer</code></pre>
+  <p>Set the expected period to match your <code>OnCalendar</code> schedule (a daily timer = 1440 minutes) and add a grace period large enough to absorb <code>RandomizedDelaySec</code> and <code>AccuracySec</code> — 30 to 60 minutes covers most setups. From then on, the heartbeat stops arriving the moment the service fails, gets skipped by a condition, or the timer stops firing, and you get one alert that names the job.</p>
+  <div class="note">Heartbeat monitoring treats all four timer failure modes identically: "no success signal within period + grace" is the alert. You don't have to enumerate systemd's failure vocabulary in your monitoring code.</div>
+
+  <h2>A quick audit you can run today</h2>
+  <pre><code># every timer on the box, when it last fired, and its result
+systemctl list-timers --all --no-pager
+
+# any unit that ended non-zero in the last week
+journalctl --since "7 days ago" | grep "Main process exited"</code></pre>
+  <p>If any timer you care about has no heartbeat attached, it currently relies on you remembering to check. That's the gap TickAlive exists to close: a self-hosted dead-man's switch where each job gets a ping URL, one <code>curl</code> line sends the heartbeat, and Telegram or WeCom alerts fire when a job goes quiet. Everything runs on your own server — your schedule data never leaves it — and a license is a one-time $19, not a monthly meter on the number of jobs.</p>
+
+  <div class="post-cta">
+    <h2>Know the moment a timer stops</h2>
+    <p>TickAlive is a self-hosted dead-man's switch for cron jobs and systemd timers. One curl line to plug in — Telegram or WeCom alerts when a job goes quiet.</p>
+    <a href="/#buy" class="btn btn-accent">Get TickAlive — $19</a>
+  </div>
+  <div class="tags"><span>systemd</span><span>timers</span><span>monitoring</span><span>troubleshooting</span></div>
+  <div class="post-nav">
+    <a href="/blog/">← All articles</a>
+    <a href="monitor-cron-with-one-curl.html">Next article →</a>
+  </div>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="logo">Tick<span>Alive</span></div>
+    <div>TickAlive · Cron heartbeat monitoring — know the moment a job stops.</div>
+    <div class="footer-links">
+      <a href="/">Home</a>·
+      <a href="/blog/">Blog</a>·
+      <a href="/privacy.html">Privacy</a>·
+      <a href="/terms.html">Terms</a>·
+      <a href="/cookies.html">Cookies</a>·
+      <a href="mailto:hello@tickalive.com">Contact</a>
+    </div>
+    <div class="footer-copy">© 2026 TickAlive</div>
+  </div>
+</footer>
+</body>
+</html>
