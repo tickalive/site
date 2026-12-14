@@ -5,8 +5,15 @@
   <link>https://www.tickalive.com/blog/</link>
   <description>Practical guides on cron jobs, silent failures, and self-hosted job monitoring.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 07 Dec 2026 00:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 00:00:00 +0000</lastBuildDate>
   <atom:link href="https://www.tickalive.com/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>Why Your Bash Script Exits 0 Even When It Fails (and How to Fix It)</title>
+    <link>https://www.tickalive.com/blog/bash-script-exit-codes.html</link>
+    <guid>https://www.tickalive.com/blog/bash-script-exit-codes.html</guid>
+    <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+    <description>set -e is not enough — a guide to exit codes, pipefail, and ERR traps so a job's success signal means what it says.</description>
+  </item>
   <item>
     <title>How to Monitor systemd Timers (They Fail Differently Than Cron)</title>
     <link>https://www.tickalive.com/blog/monitor-systemd-timers.html</link>
