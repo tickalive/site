@@ -5,8 +5,15 @@
   <link>https://www.tickalive.com/blog/</link>
   <description>Practical guides on cron jobs, silent failures, and self-hosted job monitoring.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 14 Dec 2026 00:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
   <atom:link href="https://www.tickalive.com/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>Cron Works in the Terminal but Not in Crontab? Check the Environment</title>
+    <link>https://www.tickalive.com/blog/cron-works-in-terminal-not-crontab.html</link>
+    <guid>https://www.tickalive.com/blog/cron-works-in-terminal-not-crontab.html</guid>
+    <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+    <description>A command that works by hand but fails on a schedule is almost always an environment problem — PATH, SHELL, dotfiles, working directory, and % escaping.</description>
+  </item>
   <item>
     <title>Why Your Bash Script Exits 0 Even When It Fails (and How to Fix It)</title>
     <link>https://www.tickalive.com/blog/bash-script-exit-codes.html</link>
