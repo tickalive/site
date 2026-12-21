@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cron Works in the Terminal but Not in Crontab? Check the Environment — TickAlive Blog</title>
+<meta name="description" content="A command that works in your terminal but fails in crontab is almost always an environment problem. A runnable checklist for PATH, SHELL, dotfiles, working directory, and % escaping — plus a heartbeat to catch future drift.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.tickalive.com/blog/cron-works-in-terminal-not-crontab.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:title" content="Cron Works in the Terminal but Not in Crontab? Check the Environment">
+<meta property="og:description" content="A command that works in your terminal but fails in crontab is almost always an environment problem — PATH, SHELL, dotfiles, working directory, and % escaping.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.tickalive.com/blog/cron-works-in-terminal-not-crontab.html">
+<meta property="og:site_name" content="TickAlive">
+<meta property="article:published_time" content="2026-12-21">
+<meta property="article:author" content="TickAlive">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cron Works in the Terminal but Not in Crontab? Check the Environment">
+<meta name="twitter:description" content="A command that works in your terminal but fails in crontab is almost always an environment problem — PATH, SHELL, dotfiles, and working directory.">
+<meta name="twitter:image" content="https://www.tickalive.com/og-image.png">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Cron Works in the Terminal but Not in Crontab? Check the Environment",
+  "description": "A command that works in your terminal but fails in crontab is almost always an environment problem. A runnable checklist for PATH, SHELL, dotfiles, working directory, and % escaping, plus a heartbeat to catch future drift.",
+  "datePublished": "2026-12-21",
+  "dateModified": "2026-12-21",
+  "author": {"@type": "Organization", "name": "TickAlive"},
+  "publisher": {"@type": "Organization", "name": "TickAlive", "url": "https://www.tickalive.com/"},
+  "mainEntityOfPage": "https://www.tickalive.com/blog/cron-works-in-terminal-not-crontab.html",
+  "image": "https://www.tickalive.com/og-image.png"
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a href="/" class="logo">Tick<span>Alive</span></a>
+    <div class="nav-links">
+      <a href="/#demo">Demo</a>
+      <a href="/#how">How it works</a>
+      <a href="/blog/">Blog</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#buy" class="btn nav-cta">Get TickAlive</a>
+    </div>
+  </nav>
+</div>
+
+<article class="wrap post">
+  <div class="page-head">
+    <h1>Cron Works in the Terminal but Not in Crontab? Check the Environment</h1>
+    <div class="meta">Diagnosis · 2026-12-21 · 9 min read</div>
+  </div>
+  <p class="lead">You ran the command by hand and it worked perfectly. You pasted the same line into <code>crontab -e</code> and nothing happens — or it fails in a way you cannot see. The command did not change. The environment around it did. This is the single most common reason scheduled jobs behave differently from interactive ones, and it is almost always one of a short list of causes.</p>
+  <p>This guide is a practical checklist. Every command below is runnable, so you can confirm each cause on your own machine rather than guessing. We will finish by attaching a heartbeat so the next time the environment drifts, you hear about it before your users do.</p>
+
+  <h2>Start by capturing cron's real environment</h2>
+  <p>Do not assume what cron sees — measure it. Add a temporary line to your crontab that dumps its environment to a file, then wait one minute:</p>
+  <pre><code>* * * * * /usr/bin/env &gt; /tmp/cron-env.txt 2&gt;&amp;1</code></pre>
+  <p>Now compare it with the environment of the shell where your command actually works:</p>
+  <pre><code>env | sort &gt; /tmp/shell-env.txt
+diff -u /tmp/cron-env.txt /tmp/shell-env.txt</code></pre>
+  <p>The differences in that diff are usually the whole story. Remember to remove the temporary line once you are done — otherwise it runs forever.</p>
+  <div class="note">Use absolute paths in the debug line itself (<code>/usr/bin/env</code>). If cron cannot find <code>env</code> because of PATH, the debug job would fail too and tell you nothing.</div>
+
+  <h2>Cause 1: PATH is not what you think</h2>
+  <p>This is the number one culprit. Interactive shells inherit a long <code>PATH</code> that includes <code>/usr/local/bin</code>, <code>~/.local/bin</code>, and tool-specific directories. Cron starts with a deliberately minimal <code>PATH</code> — on Debian and Ubuntu it is typically just <code>/usr/bin:/bin</code>. So <code>python3</code>, <code>npm</code>, <code>aws</code>, or a script you installed under <code>/usr/local/bin</code> can work in your terminal and be reported as "command not found" by cron.</p>
+  <p>Compare the two directly:</p>
+  <pre><code># in your interactive shell
+which python3        # e.g. /usr/local/bin/python3
+printf '%s\n' "$PATH" | tr ':' '\n'
+
+# in crontab, the same lookup may return nothing</code></pre>
+  <p>There are two clean fixes. The safest is to call programs by absolute path in your job. The more convenient option is to set PATH at the top of the crontab, before any entries:</p>
+  <pre><code>PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/bin
+
+0 2 * * * /opt/myapp/backup.sh</code></pre>
+  <p>Be deliberate about which directories you add — a broader PATH is a broader surface for a same-named binary to be picked up by mistake.</p>
+
+  <h2>Cause 2: cron's shell is not your shell</h2>
+  <p>By default cron runs commands with <code>/bin/sh</code>, not the bash you use interactively. If your command relies on bash-only features — <code>[[ ... ]]</code>, arrays, <code>source</code>, <code>set -o pipefail</code>, process substitution — it will fail or behave differently under <code>sh</code>.</p>
+  <p>You can pin the shell at the top of the crontab:</p>
+  <pre><code>SHELL=/bin/bash</code></pre>
+  <p>An even more robust habit is to keep the crontab line to a single call to a script that declares its own interpreter, so the logic lives in one testable place:</p>
+  <pre><code>#!/bin/bash
+set -Eeuo pipefail
+# ... the real work ...</code></pre>
+  <pre><code>0 2 * * * /opt/myapp/backup.sh</code></pre>
+  <p>That also means you can run <code>/opt/myapp/backup.sh</code> by hand to reproduce exactly what cron will execute. For the reasoning behind <code>set -Eeuo pipefail</code>, see our guide to <a href="/blog/bash-script-exit-codes.html">Bash exit codes</a>.</p>
+
+  <h2>Cause 3: cron does not read your dotfiles</h2>
+  <p>Cron runs a non-interactive, non-login shell. It does not source your <code>.bashrc</code>, <code>.profile</code>, or <code>.bash_profile</code>. Anything you set there is invisible to the job: PATH additions from <code>nvm</code> or <code>rbenv</code>, exported API tokens, proxy settings, and locale variables. This is why a tool installed through a version manager often "does not exist" in cron even though <code>which</code> finds it in your terminal.</p>
+  <p>Make the script self-contained. Either export what it needs inside the script, or source the specific file that defines it:</p>
+  <pre><code>#!/bin/bash
+set -Eeuo pipefail
+export PATH="/home/deploy/.nvm/versions/node/v20/bin:$PATH"
+source /opt/myapp/.env
+/usr/local/bin/python3 /opt/myapp/job.py</code></pre>
+  <p>Do not rely on a login shell to set things up for you; assume nothing is loaded.</p>
+
+  <h2>Cause 4: the working directory is different</h2>
+  <p>Cron starts your job in your home directory (or <code>/</code> in some configurations), not in the folder you were standing in when you tested. A script that opens <code>./config.yml</code> or writes to a relative path will quietly look in the wrong place. Use absolute paths everywhere, or <code>cd</code> explicitly before running the command:</p>
+  <pre><code>0 2 * * * cd /opt/myapp &amp;&amp; ./backup.sh</code></pre>
+
+  <h2>Cause 5: the percent sign trap</h2>
+  <p>Inside a crontab, an unescaped <code>%</code> is special: cron converts it into a newline, and everything after the first one is fed to the command as standard input. A common command like <code>date +%Y%m%d</code> therefore breaks in ways that look unrelated. Escape each percent with a backslash:</p>
+  <pre><code>0 2 * * * echo $(date +\%Y-\%m-\%d) &gt;&gt; /var/log/job.log</code></pre>
+  <p>Or avoid the problem entirely by moving the command into a script, where <code>%</code> has its normal meaning.</p>
+
+  <h2>Make the failure visible, then make it alert</h2>
+  <p>By default cron's output is only mailed (if <code>MAILTO</code> is configured and mail is set up at all) — on many minimal servers it disappears. Redirect output to a log while you debug:</p>
+  <pre><code>0 2 * * * /opt/myapp/backup.sh &gt;&gt; /var/log/backup.log 2&gt;&amp;1</code></pre>
+  <p>Fixing the environment solves today's breakage, but environments drift: a package moves, a PATH entry changes, a version manager updates. A job that silently stops running is exactly the failure mode we described in <a href="/blog/why-cron-jobs-fail-silently.html">why cron jobs fail silently</a>. The durable fix is a dead-man's switch: send a heartbeat only when the job succeeds, and get alerted when the heartbeat goes missing.</p>
+  <pre><code>0 2 * * * /opt/myapp/backup.sh &amp;&amp; curl -fsS https://your-host/ping/YOUR-ID</code></pre>
+  <p>Because the <code>&amp;&amp;</code> only fires the <code>curl</code> on a zero exit status, a "command not found" from a broken PATH produces no heartbeat and raises an alert. That is the one-line pattern covered in <a href="/blog/monitor-cron-with-one-curl.html">monitor any cron job with one line of curl</a>, and it turns environment drift from a silent outage into a notification.</p>
+
+  <h2>The quick checklist</h2>
+  <ol>
+    <li>Dump cron's environment and diff it against your shell.</li>
+    <li>Use absolute paths, or set <code>PATH</code> explicitly at the top of the crontab.</li>
+    <li>Set <code>SHELL=/bin/bash</code> or move logic into a script with a shebang.</li>
+    <li>Export variables inside the script — do not expect dotfiles to be sourced.</li>
+    <li>Use absolute paths or <code>cd</code> before any relative path.</li>
+    <li>Escape <code>%</code> in crontab lines, or move the command into a script.</li>
+    <li>Log output, and attach a heartbeat so a future break alerts you.</li>
+  </ol>
+  <p>A command that works interactively but fails under cron is rarely mysterious — it is running in a different world. Measure that world with the checklist above, make the job self-contained, and let a heartbeat watch it from then on.</p>
+
+  <div class="post-cta">
+    <h2>Know the moment a job stops</h2>
+    <p>TickAlive is a self-hosted dead-man's switch for cron jobs. One curl line to plug in — Telegram or WeCom alerts when a job goes quiet.</p>
+    <a href="/#buy" class="btn btn-accent">Get TickAlive — $19</a>
+  </div>
+  <div class="tags"><span>cron</span><span>crontab</span><span>PATH</span><span>environment</span><span>troubleshooting</span><span>self-hosted</span></div>
+  <div class="post-nav">
+    <a href="/blog/">← All articles</a>
+    <a href="bash-script-exit-codes.html">Next article →</a>
+  </div>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="logo">Tick<span>Alive</span></div>
+    <div>TickAlive · Cron heartbeat monitoring — know the moment a job stops.</div>
+    <div class="footer-links">
+      <a href="/">Home</a>·
+      <a href="/blog/">Blog</a>·
+      <a href="/privacy.html">Privacy</a>·
+      <a href="/terms.html">Terms</a>·
+      <a href="/cookies.html">Cookies</a>·
+      <a href="mailto:hello@tickalive.com">Contact</a>
+    </div>
+    <div class="footer-copy">© 2026 TickAlive</div>
+  </div>
+</footer>
+</body>
+</html>
